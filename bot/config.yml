@@ -1,0 +1,196 @@
+# ============================================================================
+# Конфігурація Discord-бота OBLIVION (3 в 1)
+# Перечитується без перезапуску командою: /config reload
+# Секрети (токен, паролі БД) зберігаються ТІЛЬКИ у файлі .env!
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# 1. Права доступу (рівні прив'язані до ролей Discord)
+# Стафф-ролі видаються вручну, бот їх НЕ видає і НЕ знімає.
+# ----------------------------------------------------------------------------
+permissions:
+  adminRoles:
+    - "000000000000000000" # Замініть на ID ролі Адміністратора
+  staffRoles:
+    - "000000000000000000" # Замініть на ID ролі Модератора / Стаффу
+
+# ----------------------------------------------------------------------------
+# 2. Канали логування (залиште порожнім "", щоб вимкнути конкретний лог)
+# ----------------------------------------------------------------------------
+logs:
+  moderationChannelId: "" # Чистки, антиспам, мути
+  ticketsChannelId: ""    # Відкриття та закриття тікетів
+  syncChannelId: ""       # Прив'язки, видані/зняті ролі, помилки зв'язку з плагіном
+  errorsChannelId: ""     # Помилки бота (для адміністраторів)
+
+# ----------------------------------------------------------------------------
+# 3. Каналы DiscordSRV (БОТ ЇХ НЕ ЧІПАЄ ВЗАГАЛІ: ні антиспам, ні /purge)
+# ----------------------------------------------------------------------------
+discordSrvChannels:
+  - "000000000000000000" # Наприклад, #oblivion-origin
+
+# ----------------------------------------------------------------------------
+# 4. Модуль 3 — Прив'язка, синхронізація ролей, ніків і статусу «в грі»
+# ----------------------------------------------------------------------------
+linking:
+  codeLength: 6
+  codeTtlMinutes: 5
+  pluginRequestTimeoutSeconds: 10
+  periodicSyncMinutes: 10
+
+roleSync:
+  enabled: true
+  linkedRole: "" # ID ролі «Прив'язаний»
+  # highest — одна роль за групою з найбільшою вагою
+  # all     — ролі за всі активні групи гравця
+  mode: highest
+  # Відкочувати ручну видачу або зняття синхронізованих ролей у Discord
+  rollbackManualChanges: true
+  # Таблиця груп LuckPerms -> роль Discord + назва привілею
+  # Вага за замовчуванням береться з LuckPerms; weight нижче — запасний варіант.
+  groups:
+    owner:      { weight: 100, role: "", name: "Власник" }
+    admin:      { weight: 95,  role: "", name: "Адміністратор" }
+    guardian:   { weight: 90,  role: "", name: "Вартовий" }
+    producer:   { weight: 85,  role: "", name: "Продюсер" }
+    moderator:  { weight: 80,  role: "", name: "Модератор" }
+    voidbinder: { weight: 70,  role: "", name: "Voidbinder" }
+    twilight:   { weight: 60,  role: "", name: "Twilight" }
+    vip:        { weight: 50,  role: "", name: "VIP" }
+    lostsoul:   { weight: 40,  role: "", name: "Lost Soul" }
+    default:    { weight: 1,   role: "", name: "Гравець" }
+
+nickSync:
+  enabled: true
+  # Доступні змінні: {mc_nick}, {privilege}
+  # Ліміт Discord — 32 символи (обрізається автоматично)
+  format: "{mc_nick}"
+  # Забороняти ручну зміну ніку (бот повертає формат при спробі змінити)
+  preventManualChange: true
+  # Скидати серверний нік при /unlink
+  resetOnUnlink: false
+
+statusRoles:
+  enabled: true
+  # Роль «Грає на OBLIVION» з окремим відображенням у списку учасників
+  playingRoleId: ""
+  # Ролі поточного сервера Velocity (ключі звіряються без урахування регістру)
+  servers:
+    hub:    { roleId: "", displayName: "HUB" }
+    void:   { roleId: "", displayName: "VOID" }
+    origin: { roleId: "", displayName: "ORIGIN" }
+  # Статус самого бота: «Грає: 42 гравці на OBLIVION»
+  botPresence:
+    enabled: true
+    # Custom — показує точний текст без префіксу Discord ("Грає: 42 гравці на OBLIVION")
+    # Playing — показує з префіксом "Playing ..."
+    activityType: "Custom"
+
+# ----------------------------------------------------------------------------
+# 5. Модуль 2 — Тікети
+# ----------------------------------------------------------------------------
+tickets:
+  categoryId: ""           # ID категорії для нових тікетів
+  channelPrefix: "тікет"   # Результат: тікет-0042-нік
+  maxOpenPerUser: 1
+  deleteDelaySeconds: 5
+  # Додаткові ролі стаффу для тікетів (ролі з permissions.staffRoles та adminRoles додаються автоматично)
+  extraStaffRoles: []
+  # Згадувати ролі стаффу при створенні тікету (true/false)
+  pingStaffOnCreate: false
+  embedColor: "#5865F2"
+
+# ----------------------------------------------------------------------------
+# 6. Модуль 1 — Чистка повідомлень і антиспам
+# ----------------------------------------------------------------------------
+purge:
+  skipPinned: true
+
+antispam:
+  enabled: true
+  # Глобальні винятки (ролі з permissions.staffRoles і adminRoles додаються автоматично)
+  exemptRoles: []
+  exemptChannels: []
+  # Ескалація таймауту: 1-ше порушення — 10 хв, повтор протягом 60 хв — 60 хв
+  timeoutStepsMinutes: [10, 60]
+  escalationWindowMinutes: 60
+  # Видаляти службове сповіщення в каналі через N секунд (0 — не писати в канал)
+  noticeDeleteSeconds: 8
+
+  flood:
+    enabled: true
+    maxMessages: 5
+    windowSeconds: 5
+    exemptRoles: []
+    exemptChannels: []
+
+  duplicates:
+    enabled: true
+    maxConsecutive: 3
+    windowSeconds: 60
+    exemptRoles: []
+    exemptChannels: []
+
+  mentions:
+    enabled: true
+    maxMentions: 5
+    blockEveryoneHere: true
+    exemptRoles: []
+    exemptChannels: []
+
+  invites:
+    enabled: true
+    # Інвайти на сам сервер OBLIVION завжди дозволені автоматично
+    exemptRoles: []
+    exemptChannels: []
+
+  links:
+    enabled: true
+    # blacklist — видаляються фішинг + чорний список (за замовчуванням)
+    # whitelist — дозволені лише домени з whitelistedDomains (стафф не обмежений)
+    mode: "blacklist"
+    exemptRoles: []
+    exemptChannels: []
+    phishing:
+      enabled: true
+      refreshIntervalHours: 24
+      includeSuspiciousList: true
+      # Додаткові джерела можна налаштувати тут
+      discordPhishingUrl: "https://raw.githubusercontent.com/nikolaischunk/discord-phishing-links/main/domain-list.json"
+      discordSuspiciousUrl: "https://raw.githubusercontent.com/nikolaischunk/discord-phishing-links/main/suspicious-list.json"
+      antiScamDbUrl: "https://cdn.jsdelivr.net/gh/Andre601/anti-scam-database@main/database/summary.json"
+      antiScamDbFallbackUrl: "https://raw.githubusercontent.com/Andre601/anti-scam-database/main/database/summary.json"
+    blacklistedDomains: []
+    whitelistedDomains:
+      - "youtube.com"
+      - "youtu.be"
+      - "twitch.tv"
+      - "tiktok.com"
+      - "tenor.com"
+      - "giphy.com"
+      - "imgur.com"
+      - "github.com"
+      - "modrinth.com"
+      - "curseforge.com"
+      - "minecraft.wiki"
+      - "open.spotify.com"
+
+  badWords:
+    enabled: true
+    exemptRoles: []
+    exemptChannels: []
+    # Список заборонених слів (UA/RU). Підтримується * на кінці для префіксу, наприклад "слово*"
+    # Доповніть список під правила сервера OBLIVION.
+    words: []
+
+  # Вбудований Discord AutoMod (пресети нецензурної лексики, образ та сексуального контенту)
+  discordAutoMod:
+    enabled: true
+    ruleName: "OBLIVION AutoMod — Фільтр контенту"
+    presets:
+      - "Profanity"
+      - "Slurs"
+      - "SexualContent"
+    allowList: []
+    exemptRoles: []
+    exemptChannels: []

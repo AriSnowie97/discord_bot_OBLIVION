@@ -1,0 +1,35 @@
+# ============================================================================
+# Конфігурація плагіна OblivionLink (Velocity)
+# Підключається до тієї самої БД PostgreSQL, що й Discord-бот OBLIVION.
+# ============================================================================
+
+pluginId: "velocity-main"
+
+database:
+  host: "127.0.0.1"
+  port: 5432
+  name: "oblivion_bot"
+  user: "oblivion_bot"
+  password: "CHANGE_ME"
+  ssl: false
+  poolSize: 6
+
+# Інтервал планової перевірки груп LuckPerms (включно з тимчасовими привілеями), сек.
+periodicGroupSyncSeconds: 600
+# Інтервал надсилання сигналу активності (heartbeat) у БД, сек.
+heartbeatSeconds: 30
+
+# Повідомлення в грі (підтримується формат MiniMessage)
+messages:
+  prefix: "<gradient:#8B5CF6:#6366F1><bold>OBLIVION</bold></gradient> <dark_gray>»</dark_gray> "
+  onlyPlayers: "<red>Цю команду можуть використовувати лише гравці.</red>"
+  linkUsage: "<yellow>Використання: <white>/link <код></white>. Отримайте 6-значний код командою <aqua>/link</aqua> у нашому Discord.</yellow>"
+  linkInvalidCode: "<red>Код недійсний, уже використаний або його термін дії (5 хв.) минув. Отримайте новий командою <white>/link</white> у Discord.</red>"
+  linkMcAlreadyLinked: "<red>Ваш Minecraft-акаунт уже прив'язано до Discord. Щоб відв'язати, введіть <white>/unlink</white>.</red>"
+  linkDiscordAlreadyLinked: "<red>Цей Discord-акаунт уже прив'язано до іншого Minecraft-гравця.</red>"
+  linkSuccess: "<green>Ваш Minecraft-акаунт успішно прив'язано до Discord! Ролі та нікнейм оновляться автоматично.</green>"
+  linkForceNotify: "<green>Адміністратор прив'язав ваш Minecraft-акаунт до Discord. Ролі та нікнейм синхронізовано.</green>"
+  unlinkNotLinked: "<yellow>Ваш Minecraft-акаунт не прив'язано до Discord.</yellow>"
+  unlinkSuccess: "<green>Прив'язку до Discord успішно знято.</green>"
+  unlinkFromDiscordNotify: "<yellow>Прив'язку вашого Minecraft-акаунту до Discord було знято.</yellow>"
+  internalError: "<red>Сталася помилка зв'язку з базою даних. Спробуйте пізніше.</red>"

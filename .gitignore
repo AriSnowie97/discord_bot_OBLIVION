@@ -1,0 +1,23 @@
+# Secrets & local configs
+.env
+.env.*
+!.env.example
+
+# Node.js / TypeScript
+bot/node_modules/
+bot/dist/
+bot/data/
+*.log
+npm-debug.log*
+
+# Java / Maven
+plugin/target/
+*.jar
+!plugin/target/*-shaded.jar
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

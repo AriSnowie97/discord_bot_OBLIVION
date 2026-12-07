@@ -6,10 +6,10 @@
 pluginId: "velocity-main"
 
 database:
-  host: "127.0.0.1"
+  host: "172.18.0.1"
   port: 5432
-  name: "oblivion_bot"
-  user: "oblivion_bot"
+  name: "minecraft"
+  user: "postgres"
   password: "CHANGE_ME"
   ssl: false
   poolSize: 6

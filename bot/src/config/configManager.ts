@@ -27,8 +27,9 @@ export const botConfigSchema = z.object({
     .object({
       adminRoles: snowflakeArray,
       staffRoles: snowflakeArray,
+      adminUsers: snowflakeArray,
     })
-    .default({ adminRoles: [], staffRoles: [] }),
+    .default({ adminRoles: [], staffRoles: [], adminUsers: [] }),
 
   logs: z
     .object({
@@ -61,6 +62,7 @@ export const botConfigSchema = z.object({
       linkedRole: snowflakeOptional,
       mode: z.enum(['highest', 'all']).default('highest'),
       rollbackManualChanges: z.boolean().default(true),
+      stripUnlinkedOnResync: z.boolean().default(false),
       groups: z.record(z.string(), roleGroupSchema).default({}),
     })
     .default({}),

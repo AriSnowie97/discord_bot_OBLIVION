@@ -4,9 +4,23 @@ import { ConfigManager, isValidSnowflake } from '../config/configManager';
 export type AccessLevel = 'player' | 'staff' | 'admin';
 
 export class PermissionService {
+  private readonly botOwnerIds = new Set<string>();
+
   constructor(private readonly configManager: ConfigManager) {}
 
+  /** Discord application owner(s) (the person/team that owns the bot in Developer Portal) are always admins. */
+  setBotOwnerIds(ids: Iterable<string>): void {
+    this.botOwnerIds.clear();
+    for (const id of ids) this.botOwnerIds.add(id);
+  }
+
   isAdmin(member: GuildMember): boolean {
+    if (this.botOwnerIds.has(member.id)) {
+      return true;
+    }
+    if (this.configManager.config.permissions.adminUsers.includes(member.id)) {
+      return true;
+    }
     // Guild owner is always treated as administrator
     if (member.guild.ownerId === member.id) {
       return true;
@@ -15,11 +29,8 @@ export class PermissionService {
     if (adminRoles.some((roleId) => member.roles.cache.has(roleId))) {
       return true;
     }
-    // Fallback if adminRoles haven't been filled yet during initial bootstrap
-    if (adminRoles.length === 0 && member.permissions.has(PermissionFlagsBits.Administrator)) {
-      return true;
-    }
-    return false;
+    // Members with Discord's Administrator permission are always treated as bot admins
+    return member.permissions.has(PermissionFlagsBits.Administrator);
   }
 
   isStaff(member: GuildMember): boolean {

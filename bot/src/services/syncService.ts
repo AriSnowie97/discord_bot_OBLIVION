@@ -418,21 +418,24 @@ export class SyncService {
     const linkedDiscordIds = new Set(snapshots.map((s) => s.discordId));
     const managedRoleIds = this.configManager.getManagedRoleIds();
 
-    // Also find any unlinked members who currently possess any managed role
+    // Only audit unlinked guild members for stray managed roles when explicitly enabled
+    // (disabled by default during initial rollout so existing unlinked server members keep their roles)
     const membersToCheck = new Set<string>(linkedDiscordIds);
-    try {
-      const allMembers = await guild.members.fetch();
-      for (const [memberId, member] of allMembers) {
-        if (member.user.bot || linkedDiscordIds.has(memberId)) continue;
-        for (const roleId of managedRoleIds) {
-          if (member.roles.cache.has(roleId)) {
-            membersToCheck.add(memberId);
-            break;
+    if (this.configManager.config.roleSync.stripUnlinkedOnResync) {
+      try {
+        const allMembers = await guild.members.fetch();
+        for (const [memberId, member] of allMembers) {
+          if (member.user.bot || linkedDiscordIds.has(memberId)) continue;
+          for (const roleId of managedRoleIds) {
+            if (member.roles.cache.has(roleId)) {
+              membersToCheck.add(memberId);
+              break;
+            }
           }
         }
+      } catch (err) {
+        console.warn('[SyncService] Could not fetch full guild member list for stray role audit:', err);
       }
-    } catch (err) {
-      console.warn('[SyncService] Could not fetch full guild member list for stray role audit:', err);
     }
 
     let updated = 0;

@@ -108,6 +108,24 @@ async function main(): Promise<void> {
   client.once(Events.ClientReady, async (readyClient) => {
     console.log(`[OBLIVION Bot] Logged in as ${readyClient.user.tag}`);
 
+    // Bot (application) owner is always a bot admin
+    try {
+      const app = await readyClient.application.fetch();
+      const owner = app.owner;
+      const ownerIds: string[] = [];
+      if (owner) {
+        if ('members' in owner) {
+          for (const m of owner.members.values()) ownerIds.push(m.id);
+        } else {
+          ownerIds.push(owner.id);
+        }
+      }
+      permissionService.setBotOwnerIds(ownerIds);
+      console.log(`[OBLIVION Bot] Bot owner admin IDs: ${ownerIds.join(', ') || 'none'}`);
+    } catch (err) {
+      await logService.logError('Fetch application owner', err);
+    }
+
     try {
       await registerGuildCommands(env, commands);
     } catch (err) {
